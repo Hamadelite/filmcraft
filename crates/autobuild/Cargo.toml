@@ -1,0 +1,23 @@
+[package]
+name = "filmcraft-autobuild"
+description = "FilmCraft auto-build pipeline: scene blocks from transcripts, LLM image prompts, stock-media search and AI image generation providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Outbound HTTPS (pure-Rust TLS via ureq/rustls, same stack as filmcraft-speech downloads).
+net = ["dep:ureq", "dep:rustls", "dep:rustls-rustcrypto", "dep:serde_json", "dep:thiserror"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
+ureq = { version = "3", default-features = false, features = ["json", "rustls-no-provider", "platform-verifier"], optional = true }
+rustls = { version = "0.23", default-features = false, optional = true }
+rustls-rustcrypto = { version = "0.0.2-alpha", optional = true }
