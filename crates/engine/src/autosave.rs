@@ -185,6 +185,8 @@ pub struct Preferences {
     pub project_panel: crate::project_panel::ProjectPanelPrefs,
     /// Media Browser: Favorites, recent directories, file types, view, columns.
     pub media_browser: crate::media_browser::MediaBrowserPrefs,
+    /// Auto-build panel: media mode, style/model choices and provider API keys.
+    pub auto_build: AutoBuildPrefs,
 }
 
 impl Default for Preferences {
@@ -212,6 +214,7 @@ impl Default for Preferences {
             voice_over: Default::default(),
             project_panel: Default::default(),
             media_browser: Default::default(),
+            auto_build: Default::default(),
         }
     }
 }
@@ -1334,5 +1337,43 @@ mod worker_failure_tests {
         assert!(s.is_dirty(), "auto-save should not mark the foreground project saved");
         s.shutdown();
         fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+/// Auto-build panel preferences. API keys are stored here in plaintext like
+/// every other preference (there is no OS-keychain pattern in the codebase yet).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AutoBuildPrefs {
+    /// `ai-image` | `nature-video` | `nature-image`
+    pub mode: String,
+    pub style_id: String,
+    pub custom_frag: String,
+    pub model: String,
+    pub size: String,
+    pub ratio: String,
+    pub image_count: u64,
+    pub captions: bool,
+    pub groq_key: String,
+    pub pexels_key: String,
+    /// One image-generation key per line.
+    pub image_keys_text: String,
+}
+
+impl Default for AutoBuildPrefs {
+    fn default() -> Self {
+        Self {
+            mode: "ai-image".into(),
+            style_id: "cinematic".into(),
+            custom_frag: String::new(),
+            model: "agnes-image-2.5-flash".into(),
+            size: "2K".into(),
+            ratio: "16:9".into(),
+            image_count: 0,
+            captions: true,
+            groq_key: String::new(),
+            pexels_key: String::new(),
+            image_keys_text: String::new(),
+        }
     }
 }

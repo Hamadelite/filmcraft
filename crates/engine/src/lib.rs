@@ -11,6 +11,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable))]
 
 pub mod aaf_omf;
+pub mod autobuild;
 pub mod autosave;
 pub mod captions;
 pub mod clip_ops;
@@ -578,6 +579,10 @@ pub struct Session {
     pub mask_jobs: Vec<masks::PendingTrack>,
     /// Scene Edit Detection jobs whose results are applied when they finish.
     pub scene_jobs: Vec<scene_detect::PendingScene>,
+    /// Auto-build provider jobs whose plans are applied when they finish.
+    pub auto_build_jobs: Vec<autobuild::PendingBuild>,
+    /// The last auto-build run (blocks, prompts, per-scene status) for retries.
+    pub auto_build_last: Option<Arc<std::sync::Mutex<autobuild::LastRun>>>,
     /// Effect presets (built-in + the user's, persisted in the data directory).
     pub presets: presets::PresetLibrary,
     /// User-saved caption track styles, persisted in the data directory.
@@ -691,6 +696,8 @@ impl Session {
             media_jobs: Vec::new(),
             mask_jobs: Vec::new(),
             scene_jobs: Vec::new(),
+            auto_build_jobs: Vec::new(),
+            auto_build_last: None,
             presets: Default::default(),
             caption_style_presets: Default::default(),
             caption_style_clipboard: None,
@@ -792,6 +799,7 @@ impl Session {
         proxies::poll(self);
         masks::poll(self);
         scene_detect::poll(self);
+        autobuild::poll(self);
         export_tools::pump_queue(self, false);
         panels::log_jobs(self);
         let Some(p) = self.persistence.as_mut() else { return };
